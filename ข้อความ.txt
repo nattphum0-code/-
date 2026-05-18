@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ตารางธาตุ Quiz - หมู่ A</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #111827;
+    --border: #1e293b;
+    --accent1: #f97316;
+    --accent2: #38bdf8;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --green: #4ade80;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 20px;
+    background-image: radial-gradient(ellipse at 20% 20%, rgba(249,115,22,0.07) 0%, transparent 50%),
+                      radial-gradient(ellipse at 80% 80%, rgba(56,189,248,0.07) 0%, transparent 50%);
+  }
+  h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(1.1rem, 4vw, 1.6rem);
+    letter-spacing: 2px; text-align: center; margin-bottom: 4px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .subtitle { color: var(--muted); font-size: 0.82rem; text-align: center; margin-bottom: 24px; }
+
+  /* GROUP FILTER */
+  #modeScreen { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 420px; }
+
+  .section-label { font-size: 0.75rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; align-self: flex-start; margin-top: 6px; }
+
+  .group-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+
+  .group-chip {
+    padding: 10px 6px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: var(--card);
+    color: var(--text); font-family: 'Space Mono', monospace;
+    font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    text-align: center; transition: all 0.18s;
+  }
+  .group-chip:hover { border-color: var(--accent1); }
+  .group-chip.selected { border-color: var(--accent1); background: rgba(249,115,22,0.15); color: var(--accent1); }
+  .group-chip.all-chip { grid-column: span 4; font-family: 'Sarabun', sans-serif; font-size: 0.9rem; }
+  .group-chip.all-chip.selected { border-color: var(--accent2); background: rgba(56,189,248,0.12); color: var(--accent2); }
+
+  .mode-btn {
+    width: 100%; padding: 16px 20px; border-radius: 14px;
+    border: 1.5px solid var(--border); background: var(--card);
+    color: var(--text); font-family: 'Sarabun', sans-serif;
+    font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 12px; transition: all 0.2s;
+  }
+  .mode-btn:hover { border-color: var(--accent1); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(249,115,22,0.15); }
+  .mode-btn .icon { font-size: 1.5rem; width: 36px; text-align: center; }
+  .mode-btn .label { text-align: left; }
+  .mode-btn .label span { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
+
+  /* QUIZ */
+  #quizScreen { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 480px; }
+  .progress-bar-wrap { width: 100%; height: 4px; background: var(--border); border-radius: 99px; margin-bottom: 18px; overflow: hidden; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent1), var(--accent2)); border-radius: 99px; transition: width 0.4s ease; }
+  .score-row { display: flex; justify-content: space-between; width: 100%; margin-bottom: 18px; font-size: 0.8rem; color: var(--muted); }
+  .score-row .score { color: var(--accent2); font-weight: 700; font-size: 0.95rem; }
+
+  /* group tag */
+  .group-tag { font-size: 0.65rem; font-family: 'Space Mono', monospace; padding: 2px 8px; border-radius: 99px; margin-bottom: 14px; border: 1px solid; }
+
+  .element-card {
+    width: 130px; height: 130px; border-radius: 18px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    margin-bottom: 22px; border: 2px solid var(--border); position: relative;
+    animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes popIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .element-card .atomic { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--muted); position: absolute; top: 10px; left: 12px; }
+  .element-card .symbol { font-family: 'Space Mono', monospace; font-size: 3rem; font-weight: 700; line-height: 1; }
+  .element-card .mass { font-size: 0.65rem; color: var(--muted); margin-top: 2px; font-family: 'Space Mono', monospace; }
+
+  .question-text { font-size: 1rem; font-weight: 600; text-align: center; margin-bottom: 20px; min-height: 28px; color: #e2e8f0; }
+
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-bottom: 16px; }
+  .opt-btn {
+    padding: 13px 10px; border-radius: 12px; border: 1.5px solid var(--border);
+    background: var(--card); color: var(--text); font-family: 'Sarabun', sans-serif;
+    font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: all 0.18s; text-align: center; line-height: 1.3;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent2); background: rgba(56,189,248,0.08); }
+  .opt-btn.correct { border-color: var(--green); background: rgba(74,222,128,0.12); color: var(--green); }
+  .opt-btn.wrong { border-color: var(--red); background: rgba(248,113,113,0.1); color: var(--red); }
+  .opt-btn:disabled { cursor: default; }
+
+  .next-btn {
+    padding: 13px 40px; border-radius: 99px; border: none;
+    background: linear-gradient(135deg, var(--accent1), #fb923c);
+    color: #fff; font-family: 'Sarabun', sans-serif; font-size: 1rem; font-weight: 700;
+    cursor: pointer; display: none; transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(249,115,22,0.35);
+  }
+  .next-btn:hover { transform: translateY(-2px); }
+
+  .feedback { font-size: 0.88rem; min-height: 20px; margin-bottom: 10px; font-weight: 600; text-align: center; }
+  .feedback.correct { color: var(--green); }
+  .feedback.wrong { color: var(--red); }
+
+  /* RESULT */
+  #resultScreen { display: none; flex-direction: column; align-items: center; text-align: center; max-width: 400px; width: 100%; }
+  .result-emoji { font-size: 4rem; margin-bottom: 12px; }
+  .result-score { font-family: 'Space Mono', monospace; font-size: 3rem; font-weight: 700; color: var(--accent1); }
+  .result-label { color: var(--muted); margin-bottom: 6px; }
+  .result-msg { font-size: 1.05rem; font-weight: 700; margin-bottom: 20px; }
+
+  /* per-group result */
+  .group-result-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; width: 100%; margin-bottom: 20px; }
+  .gr-cell { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; }
+  .gr-cell .gr-name { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--accent2); }
+  .gr-cell .gr-score { font-size: 1rem; font-weight: 700; margin-top: 2px; }
+
+  .restart-btn {
+    padding: 13px 40px; border-radius: 99px; border: none;
+    background: linear-gradient(135deg, var(--accent2), #0ea5e9);
+    color: #fff; font-family: 'Sarabun', sans-serif; font-size: 1rem; font-weight: 700;
+    cursor: pointer; box-shadow: 0 4px 20px rgba(56,189,248,0.3); transition: all 0.2s;
+  }
+  .restart-btn:hover { transform: translateY(-2px); }
+  .back-btn { margin-top: 10px; background: none; border: none; color: var(--muted); font-family: 'Sarabun', sans-serif; font-size: 0.88rem; cursor: pointer; text-decoration: underline; }
+
+  /* group colors */
+  .g-ia   { background: linear-gradient(135deg, #7c3aed22, #7c3aed44); border-color: #7c3aed88; }
+  .g-iia  { background: linear-gradient(135deg, #05966922, #05966944); border-color: #05966988; }
+  .g-iiia { background: linear-gradient(135deg, #92400e22, #92400e44); border-color: #92400e88; }
+  .g-iva  { background: linear-gradient(135deg, #0c4a6e22, #0c4a6e44); border-color: #0284c888; }
+  .g-va   { background: linear-gradient(135deg, #1e3a2222, #16653444); border-color: #16a34a88; }
+  .g-via  { background: linear-gradient(135deg, #1e3a5f22, #0369a144); border-color: #0369a188; }
+  .g-viia { background: linear-gradient(135deg, #7f1d1d22, #7f1d1d44); border-color: #dc262688; }
+  .g-viiia{ background: linear-gradient(135deg, #1e3a5f44, #38bdf822); border-color: #38bdf888; }
+
+  .tag-ia    { color: #a78bfa; border-color: #7c3aed88; background: rgba(124,58,237,0.1); }
+  .tag-iia   { color: #34d399; border-color: #05966988; background: rgba(5,150,105,0.1); }
+  .tag-iiia  { color: #fbbf24; border-color: #92400e88; background: rgba(146,64,14,0.1); }
+  .tag-iva   { color: #38bdf8; border-color: #0284c888; background: rgba(2,132,199,0.1); }
+  .tag-va    { color: #4ade80; border-color: #16a34a88; background: rgba(22,163,74,0.1); }
+  .tag-via   { color: #60a5fa; border-color: #0369a188; background: rgba(3,105,161,0.1); }
+  .tag-viia  { color: #f87171; border-color: #dc262688; background: rgba(220,38,38,0.1); }
+  .tag-viiia { color: #93c5fd; border-color: #38bdf888; background: rgba(56,189,248,0.1); }
+</style>
+</head>
+<body>
+
+<h1>⚗️ QUIZ หมู่ A</h1>
+<p class="subtitle">เลือกหมู่ที่ต้องการฝึก แล้วเลือกโหมด</p>
+
+<!-- MODE SELECT -->
+<div id="modeScreen">
+  <span class="section-label">เลือกหมู่ที่ต้องการฝึก</span>
+  <div class="group-grid">
+    <button class="group-chip all-chip selected" onclick="toggleGroup('ALL')">ทุกหมู่ A</button>
+    <button class="group-chip" onclick="toggleGroup('IA')" id="chip-IA">IA</button>
+    <button class="group-chip" onclick="toggleGroup('IIA')" id="chip-IIA">IIA</button>
+    <button class="group-chip" onclick="toggleGroup('IIIA')" id="chip-IIIA">IIIA</button>
+    <button class="group-chip" onclick="toggleGroup('IVA')" id="chip-IVA">IVA</button>
+    <button class="group-chip" onclick="toggleGroup('VA')" id="chip-VA">VA</button>
+    <button class="group-chip" onclick="toggleGroup('VIA')" id="chip-VIA">VIA</button>
+    <button class="group-chip" onclick="toggleGroup('VIIA')" id="chip-VIIA">VIIA</button>
+    <button class="group-chip" onclick="toggleGroup('VIIIA')" id="chip-VIIIA">VIIIA</button>
+  </div>
+
+  <!-- Hard mode toggle -->
+  <div style="display:flex;align-items:center;gap:10px;align-self:flex-start;margin-top:4px">
+    <button class="group-chip" id="chip-HARD" onclick="toggleHard()" style="grid-column:unset;padding:8px 14px;font-family:'Sarabun',sans-serif;font-size:0.8rem">
+      🔥 เฉพาะธาตุที่จำยาก
+    </button>
+    <span style="font-size:0.72rem;color:var(--muted)">Ga In Tl Si Ge Sn Pb P As Sb Bi O S Se Te Po F Cl Br I At</span>
+  </div>
+
+  <span class="section-label" style="margin-top:8px">เลือกโหมด</span>
+  <button class="mode-btn" onclick="startQuiz('symbol-to-name')">
+    <span class="icon">🔤</span>
+    <span class="label">สัญลักษณ์ → ชื่อธาตุ<span>ดูสัญลักษณ์ แล้วเลือกชื่อภาษาไทย</span></span>
+  </button>
+  <button class="mode-btn" onclick="startQuiz('name-to-symbol')">
+    <span class="icon">🧪</span>
+    <span class="label">ชื่อธาตุ → สัญลักษณ์<span>ดูชื่อธาตุ แล้วเลือกสัญลักษณ์</span></span>
+  </button>
+  <button class="mode-btn" onclick="startQuiz('symbol-to-group')">
+    <span class="icon">📊</span>
+    <span class="label">สัญลักษณ์ → หมู่<span>ธาตุนี้อยู่หมู่อะไร?</span></span>
+  </button>
+  <button class="mode-btn" onclick="startQuiz('symbol-to-number')">
+    <span class="icon">🔢</span>
+    <span class="label">สัญลักษณ์ → เลขอะตอม<span>เลขอะตอมของธาตุนี้คือเท่าไร?</span></span>
+  </button>
+</div>
+
+<!-- QUIZ -->
+<div id="quizScreen">
+  <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="score-row">
+    <span id="qCounter">ข้อ 1/15</span>
+    <span class="score" id="scoreDisplay">คะแนน: 0</span>
+  </div>
+  <div class="element-card" id="elementCard">
+    <span class="atomic" id="cardAtomic"></span>
+    <span class="symbol" id="cardSymbol"></span>
+    <span class="mass" id="cardMass"></span>
+  </div>
+  <div class="group-tag" id="groupTag"></div>
+  <div class="question-text" id="questionText"></div>
+  <div class="options" id="optionsGrid"></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">ข้อต่อไป →</button>
+</div>
+
+<!-- RESULT -->
+<div id="resultScreen">
+  <div class="result-emoji" id="resultEmoji"></div>
+  <div class="result-score" id="resultScore"></div>
+  <div class="result-label" id="resultLabel"></div>
+  <div class="result-msg" id="resultMsg"></div>
+  <div class="group-result-grid" id="groupResultGrid"></div>
+  <button class="restart-btn" onclick="restartSameMode()">เล่นอีกครั้ง 🔁</button>
+  <button class="back-btn" onclick="goHome()">← เลือกหมู่/โหมด</button>
+</div>
+
+<script>
+const allElements = [
+  // IA
+  {n:1,  sym:'H',  th:'ไฮโดรเจน',   mass:'1.008',  group:'IA',    gClass:'g-ia',    tagClass:'tag-ia',    hard:false},
+  {n:3,  sym:'Li', th:'ลิเทียม',     mass:'6.941',  group:'IA',    gClass:'g-ia',    tagClass:'tag-ia',    hard:false},
+  {n:11, sym:'Na', th:'โซเดียม',     mass:'22.99',  group:'IA',    gClass:'g-ia',    tagClass:'tag-ia',    hard:false},
+  {n:19, sym:'K',  th:'โพแทสเซียม',  mass:'39.10',  group:'IA',    gClass:'g-ia',    tagClass:'tag-ia',    hard:false},
+  {n:55, sym:'Cs', th:'ซีเซียม',     mass:'132.9',  group:'IA',    gClass:'g-ia',    tagClass:'tag-ia',    hard:false},
+  {n:87, sym:'Fr', th:'แฟรนเซียม',   mass:'223',    group:'IA',    gClass:'g-ia',    tagClass:'tag-ia',    hard:false},
+  // IIA
+  {n:4,  sym:'Be', th:'เบริลเลียม',  mass:'9.012',  group:'IIA',   gClass:'g-iia',   tagClass:'tag-iia',   hard:false},
+  {n:12, sym:'Mg', th:'แมกนีเซียม',  mass:'24.31',  group:'IIA',   gClass:'g-iia',   tagClass:'tag-iia',   hard:false},
+  {n:20, sym:'Ca', th:'แคลเซียม',    mass:'40.08',  group:'IIA',   gClass:'g-iia',   tagClass:'tag-iia',   hard:false},
+  {n:38, sym:'Sr', th:'สตรอนเซียม',  mass:'87.62',  group:'IIA',   gClass:'g-iia',   tagClass:'tag-iia',   hard:false},
+  {n:56, sym:'Ba', th:'แบเรียม',     mass:'137.3',  group:'IIA',   gClass:'g-iia',   tagClass:'tag-iia',   hard:false},
+  {n:88, sym:'Ra', th:'เรเดียม',     mass:'226',    group:'IIA',   gClass:'g-iia',   tagClass:'tag-iia',   hard:false},
+  // IIIA
+  {n:5,  sym:'B',  th:'โบรอน',       mass:'10.81',  group:'IIIA',  gClass:'g-iiia',  tagClass:'tag-iiia',  hard:false},
+  {n:13, sym:'Al', th:'อะลูมิเนียม', mass:'26.98',  group:'IIIA',  gClass:'g-iiia',  tagClass:'tag-iiia',  hard:false},
+  {n:31, sym:'Ga', th:'แกลเลียม',    mass:'69.72',  group:'IIIA',  gClass:'g-iiia',  tagClass:'tag-iiia',  hard:true},
+  {n:49, sym:'In', th:'อินเดียม',    mass:'114.8',  group:'IIIA',  gClass:'g-iiia',  tagClass:'tag-iiia',  hard:true},
+  {n:81, sym:'Tl', th:'แทลเลียม',    mass:'204.4',  group:'IIIA',  gClass:'g-iiia',  tagClass:'tag-iiia',  hard:true},
+  // IVA
+  {n:6,  sym:'C',  th:'คาร์บอน',     mass:'12.01',  group:'IVA',   gClass:'g-iva',   tagClass:'tag-iva',   hard:false},
+  {n:14, sym:'Si', th:'ซิลิคอน',     mass:'28.09',  group:'IVA',   gClass:'g-iva',   tagClass:'tag-iva',   hard:true},
+  {n:32, sym:'Ge', th:'เจอร์เมเนียม',mass:'72.64',  group:'IVA',   gClass:'g-iva',   tagClass:'tag-iva',   hard:true},
+  {n:50, sym:'Sn', th:'ดีบุก',       mass:'118.7',  group:'IVA',   gClass:'g-iva',   tagClass:'tag-iva',   hard:true},
+  {n:82, sym:'Pb', th:'ตะกั่ว',      mass:'207.2',  group:'IVA',   gClass:'g-iva',   tagClass:'tag-iva',   hard:true},
+  // VA
+  {n:7,  sym:'N',  th:'ไนโตรเจน',    mass:'14.01',  group:'VA',    gClass:'g-va',    tagClass:'tag-va',    hard:false},
+  {n:15, sym:'P',  th:'ฟอสฟอรัส',    mass:'30.97',  group:'VA',    gClass:'g-va',    tagClass:'tag-va',    hard:true},
+  {n:33, sym:'As', th:'สารหนู',      mass:'74.92',  group:'VA',    gClass:'g-va',    tagClass:'tag-va',    hard:true},
+  {n:51, sym:'Sb', th:'พลวง',        mass:'121.8',  group:'VA',    gClass:'g-va',    tagClass:'tag-va',    hard:true},
+  {n:83, sym:'Bi', th:'บิสมัท',      mass:'209.0',  group:'VA',    gClass:'g-va',    tagClass:'tag-va',    hard:true},
+  // VIA
+  {n:8,  sym:'O',  th:'ออกซิเจน',    mass:'16.00',  group:'VIA',   gClass:'g-via',   tagClass:'tag-via',   hard:true},
+  {n:16, sym:'S',  th:'กำมะถัน',     mass:'32.07',  group:'VIA',   gClass:'g-via',   tagClass:'tag-via',   hard:true},
+  {n:34, sym:'Se', th:'ซีลีเนียม',   mass:'78.96',  group:'VIA',   gClass:'g-via',   tagClass:'tag-via',   hard:true},
+  {n:52, sym:'Te', th:'เทลลูเรียม',  mass:'127.6',  group:'VIA',   gClass:'g-via',   tagClass:'tag-via',   hard:true},
+  {n:84, sym:'Po', th:'โพโลเนียม',   mass:'209',    group:'VIA',   gClass:'g-via',   tagClass:'tag-via',   hard:true},
+  // VIIA
+  {n:9,  sym:'F',  th:'ฟลูออรีน',    mass:'19.00',  group:'VIIA',  gClass:'g-viia',  tagClass:'tag-viia',  hard:true},
+  {n:17, sym:'Cl', th:'คลอรีน',      mass:'35.45',  group:'VIIA',  gClass:'g-viia',  tagClass:'tag-viia',  hard:true},
+  {n:35, sym:'Br', th:'โบรมีน',      mass:'79.90',  group:'VIIA',  gClass:'g-viia',  tagClass:'tag-viia',  hard:true},
+  {n:53, sym:'I',  th:'ไอโอดีน',     mass:'126.9',  group:'VIIA',  gClass:'g-viia',  tagClass:'tag-viia',  hard:true},
+  {n:85, sym:'At', th:'แอสทาทีน',    mass:'210',    group:'VIIA',  gClass:'g-viia',  tagClass:'tag-viia',  hard:true},
+  // VIIIA
+  {n:2,  sym:'He', th:'ฮีเลียม',     mass:'4.003',  group:'VIIIA', gClass:'g-viiia', tagClass:'tag-viiia', hard:false},
+  {n:10, sym:'Ne', th:'นีออน',       mass:'20.18',  group:'VIIIA', gClass:'g-viiia', tagClass:'tag-viiia', hard:false},
+  {n:18, sym:'Ar', th:'อาร์กอน',     mass:'39.95',  group:'VIIIA', gClass:'g-viiia', tagClass:'tag-viiia', hard:false},
+  {n:36, sym:'Kr', th:'คริปทอน',     mass:'83.80',  group:'VIIIA', gClass:'g-viiia', tagClass:'tag-viiia', hard:false},
+  {n:54, sym:'Xe', th:'ซีนอน',       mass:'131.3',  group:'VIIIA', gClass:'g-viiia', tagClass:'tag-viiia', hard:false},
+  {n:86, sym:'Rn', th:'เรดอน',       mass:'222',    group:'VIIIA', gClass:'g-viiia', tagClass:'tag-viiia', hard:false},
+];
+
+const GROUPS = ['IA','IIA','IIIA','IVA','VA','VIA','VIIA','VIIIA'];
+const MAX_Q = 15;
+let selectedGroups = new Set(['ALL']);
+let hardMode = false;
+let mode = '', questions = [], current = 0, score = 0, answered = false;
+let groupStats = {};
+
+// คำอ่านภาษาไทย สำหรับธาตุที่จำยาก
+const PRONOUNCE = {
+  'Ga':'แก-ลเลียม', 'In':'อิน-เดียม', 'Tl':'แทล-เลียม',
+  'Si':'ซิ-ลิคอน', 'Ge':'เจอร์-เมเนียม', 'Sn':'ดี-บุก (Tin)', 'Pb':'ตะ-กั่ว (Lead)',
+  'P':'ฟอส-ฟอรัส', 'As':'อาร์-เซ-นิค', 'Sb':'พ-ลวง (Antimony)', 'Bi':'บิส-มัท',
+  'O':'ออก-ซิเจน', 'S':'ซัล-เฟอร์', 'Se':'ซี-ลีเนียม', 'Te':'เทล-ลูเรียม', 'Po':'โพ-โลเนียม',
+  'F':'ฟลู-ออรีน', 'Cl':'คลอ-รีน', 'Br':'โบร-มีน', 'I':'ไอ-โอดีน', 'At':'แอส-ทาทีน',
+};
+
+function toggleHard() {
+  hardMode = !hardMode;
+  const chip = document.getElementById('chip-HARD');
+  chip.classList.toggle('selected', hardMode);
+  if (hardMode) {
+    selectedGroups = new Set(['ALL']);
+    updateChips();
+  }
+}
+
+function toggleGroup(g) {
+  hardMode = false;
+  document.getElementById('chip-HARD').classList.remove('selected');
+  if (g === 'ALL') {
+    selectedGroups = new Set(['ALL']);
+  } else {
+    selectedGroups.delete('ALL');
+    if (selectedGroups.has(g)) selectedGroups.delete(g);
+    else selectedGroups.add(g);
+    if (selectedGroups.size === 0) selectedGroups.add('ALL');
+  }
+  updateChips();
+}
+
+function updateChips() {
+  document.querySelector('.all-chip').classList.toggle('selected', selectedGroups.has('ALL'));
+  GROUPS.forEach(g => {
+    const chip = document.getElementById('chip-' + g);
+    if (chip) chip.classList.toggle('selected', selectedGroups.has(g));
+  });
+}
+
+function getPool() {
+  let pool;
+  if (hardMode) {
+    pool = allElements.filter(e => e.hard);
+  } else if (selectedGroups.has('ALL')) {
+    pool = allElements;
+  } else {
+    pool = allElements.filter(e => selectedGroups.has(e.group));
+  }
+  return pool;
+}
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function getChoices(correct, key, pool, count=4) {
+  const wrong = shuffle(pool.filter(e => e[key] !== correct[key])).slice(0, count-1).map(e => e[key]);
+  return shuffle([correct[key], ...wrong]);
+}
+
+function startQuiz(m) {
+  const pool = getPool();
+  if (pool.length < 4) { alert('กรุณาเลือกหมู่ให้มีธาตุอย่างน้อย 4 ธาตุ'); return; }
+  mode = m;
+  // ใช้ทุกธาตุใน pool ไม่ซ้ำ แต่ไม่เกิน MAX_Q
+  questions = shuffle(pool).slice(0, Math.min(MAX_Q, pool.length));
+  current = 0; score = 0; answered = false;
+  groupStats = {};
+  GROUPS.forEach(g => groupStats[g] = {correct:0, total:0});
+
+  document.getElementById('modeScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'flex';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const el = questions[current];
+  const total = questions.length;
+  const pct = (current / total) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('qCounter').textContent = `ข้อ ${current+1}/${total}`;
+  document.getElementById('scoreDisplay').textContent = `คะแนน: ${score}`;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('nextBtn').style.display = 'none';
+
+  // group tag
+  const tag = document.getElementById('groupTag');
+  tag.textContent = 'หมู่ ' + el.group;
+  tag.className = 'group-tag ' + el.tagClass;
+
+  const card = document.getElementById('elementCard');
+  card.className = 'element-card ' + el.gClass;
+  card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+
+  if (mode === 'name-to-symbol') {
+    document.getElementById('cardAtomic').textContent = el.n;
+    document.getElementById('cardSymbol').textContent = el.th;
+    document.getElementById('cardSymbol').style.fontSize = '1.4rem';
+    document.getElementById('cardMass').textContent = '';
+    document.getElementById('questionText').textContent = 'สัญลักษณ์ของธาตุนี้คืออะไร?';
+  } else {
+    document.getElementById('cardAtomic').textContent = el.n;
+    document.getElementById('cardSymbol').textContent = el.sym;
+    document.getElementById('cardSymbol').style.fontSize = '3rem';
+    document.getElementById('cardMass').textContent = el.mass;
+    if (mode === 'symbol-to-name') document.getElementById('questionText').textContent = 'ธาตุนี้ชื่อภาษาไทยว่าอะไร?';
+    else if (mode === 'symbol-to-group') document.getElementById('questionText').textContent = 'ธาตุนี้อยู่หมู่อะไร?';
+    else document.getElementById('questionText').textContent = 'เลขอะตอมของธาตุนี้คือเท่าไร?';
+  }
+
+  // แสดง hint คำอ่าน ถ้าเป็นธาตุที่จำยาก
+  const pronounceHint = PRONOUNCE[el.sym];
+  const existingHint = document.getElementById('pronounceHint');
+  if (existingHint) existingHint.remove();
+  if (pronounceHint && el.hard) {
+    const hintEl = document.createElement('div');
+    hintEl.id = 'pronounceHint';
+    hintEl.style.cssText = 'font-size:0.72rem;color:var(--muted);text-align:center;margin-bottom:6px;letter-spacing:0.5px;';
+    hintEl.textContent = '🔊 ' + pronounceHint;
+    document.getElementById('groupTag').insertAdjacentElement('afterend', hintEl);
+  }
+
+  const pool = getPool();
+  let key;
+  if (mode === 'symbol-to-name') key = 'th';
+  else if (mode === 'name-to-symbol') key = 'sym';
+  else if (mode === 'symbol-to-group') key = 'group';
+  else key = 'n';
+
+  const choices = getChoices(el, key, pool.length >= 4 ? pool : allElements);
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = c;
+    btn.onclick = () => checkAnswer(btn, c, el[key], el.group);
+    grid.appendChild(btn);
+  });
+}
+
+function checkAnswer(btn, chosen, correct, group) {
+  if (answered) return;
+  answered = true;
+  groupStats[group].total++;
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => { b.disabled = true; if (b.textContent == correct) b.classList.add('correct'); });
+  const fb = document.getElementById('feedback');
+  if (chosen == correct) {
+    score++; groupStats[group].correct++;
+    btn.classList.add('correct');
+    fb.textContent = '✅ ถูกต้อง!'; fb.className = 'feedback correct';
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = `❌ ผิด! คำตอบที่ถูกคือ: ${correct}`; fb.className = 'feedback wrong';
+  }
+  document.getElementById('scoreDisplay').textContent = `คะแนน: ${score}`;
+  document.getElementById('nextBtn').style.display = 'block';
+  document.getElementById('nextBtn').textContent = current + 1 >= questions.length ? 'ดูผลลัพธ์ 🎯' : 'ข้อต่อไป →';
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) showResult();
+  else renderQuestion();
+}
+
+function showResult() {
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'flex';
+  const total = questions.length;
+  const pct = score / total;
+  let emoji, msg;
+  if (pct === 1)       { emoji = '🏆'; msg = 'สมบูรณ์แบบ!'; }
+  else if (pct >= 0.8) { emoji = '🌟'; msg = 'เก่งมากเลย!'; }
+  else if (pct >= 0.6) { emoji = '👍'; msg = 'ดี! ฝึกอีกนิดนะ'; }
+  else if (pct >= 0.4) { emoji = '📚'; msg = 'ลองทบทวนอีกครั้ง'; }
+  else                 { emoji = '💪'; msg = 'ไม่เป็นไร ฝึกใหม่ได้!'; }
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultScore').textContent = `${score}/${total}`;
+  document.getElementById('resultLabel').textContent = `คะแนน ${Math.round(pct*100)}%`;
+  document.getElementById('resultMsg').textContent = msg;
+
+  // per-group breakdown
+  const grid = document.getElementById('groupResultGrid');
+  grid.innerHTML = '';
+  GROUPS.forEach(g => {
+    const s = groupStats[g];
+    if (s.total === 0) return;
+    const cell = document.createElement('div');
+    cell.className = 'gr-cell';
+    const color = s.correct === s.total ? '#4ade80' : s.correct/s.total >= 0.5 ? '#fbbf24' : '#f87171';
+    cell.innerHTML = `<div class="gr-name">${g}</div><div class="gr-score" style="color:${color}">${s.correct}/${s.total}</div>`;
+    grid.appendChild(cell);
+  });
+}
+
+function restartSameMode() { startQuiz(mode); }
+function goHome() {
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('modeScreen').style.display = 'flex';
+}
+</script>
+</body>
+</html>
